@@ -1,7 +1,7 @@
 {
-  "versao": "12.0.0",
-  "arquivo": "https://raw.githubusercontent.com/Lucasdevcreator/Sorteador/main/pacote-v12.zip.b64",
-  "sha256": "eb2a5867f4f7aef17f3e9e13cf27b3cf1c4049247610bd1260f98abf60239d27",
-  "notas": "Celularzinho que aumenta e diminui de forma igualitaria, arrastando o cantinho ou pelos tres pontinhos. Tudo 100% responsivo por dentro, WhatsApp, galeria e camera como no celular, sem barras laterais, design do mesmo jeito.",
-  "assinatura": "E5QOhksPZSq9qCdMPOucJXN7fIEWKTd3iu9YgAINfgjFZfji/MrxVZ77QJvMx0Gi+8ICLereE/B3M8phA8cyDw=="
+  "versao": "13.0.0",
+  "arquivo": "https://raw.githubusercontent.com/Lucasdevcreator/Sorteador/main/pacote-v13.zip.b64",
+  "sha256": "861f515293a873051ef27f3ff3cbe777bf6269b9224ac0c4d2e3a50859d1e02d",
+  "notas": "Correcao do aviso de atualizacao: busca sem cache, botao so aparece quando ha versao nova de verdade, clicavel. Mantem o celularzinho responsivo que aumenta e diminui.",
+  "assinatura": "uHfonQX+mogBA8+0u+qlBPlA3sfMTZedcoeeLsxeBCthiO/DwolTYpbj4n5PldZqpgu7PEp7HBpKZNEJzsXwCg=="
 }

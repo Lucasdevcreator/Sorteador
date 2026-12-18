@@ -1,6 +1,6 @@
 # Conexão direta com o Mestre
 
-A versão 11 é a última instalação manual. Daqui para frente, atualização
+A versão 13 é a última instalação manual. Daqui para frente, atualização
 chega dentro do celularzinho, sem baixar zip e sem digitar comando.
 
 ## Como funciona

@@ -58,7 +58,7 @@ function assinaturaConfere(m) {
 function baixar(url, destino, redirecionamentos) {
   return new Promise((resolve, reject) => {
     if (!/^https:/.test(url)) return reject(new Error('endereco nao seguro'));
-    https.get(url, { headers: { 'User-Agent': 'Painel-de-Informes' } }, (res) => {
+    https.get(url, { headers: { 'User-Agent': 'Painel-de-Informes', 'Cache-Control': 'no-cache', Pragma: 'no-cache' } }, (res) => {
       if ([301, 302, 307, 308].includes(res.statusCode) && res.headers.location) {
         res.resume();
         if ((redirecionamentos || 0) > 5) return reject(new Error('redirecionamentos demais'));
@@ -82,7 +82,7 @@ function baixar(url, destino, redirecionamentos) {
 }
 
 async function verificar() {
-  const texto = await baixar(CANAL, null);
+  const texto = await baixar(CANAL + '?t=' + Date.now(), null); // sem cache: o GitHub guarda o manifesto por 5 minutos
   const manifesto = JSON.parse(texto);
   if (!assinaturaConfere(manifesto)) throw new Error('assinatura da atualizacao nao confere');
   if (!maisNova(manifesto.versao, versaoAtual())) {

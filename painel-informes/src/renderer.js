@@ -738,6 +738,7 @@ function mostrarAtualizacao(dados) {
   tituloAtualizacao.textContent = 'Atualização do Mestre, versão ' + dados.versao;
   notasAtualizacao.textContent = (dados.notas || 'Versão nova preparada para você.') +
     '\nNada muda sem o seu toque. Ao atualizar, o Painel reabre sozinho.';
+  btnAplicarAtualizacao.hidden = false;
   btnAplicarAtualizacao.disabled = false;
   btnAplicarAtualizacao.textContent = 'Atualizar agora';
   avisoAtualizacao.hidden = false;
@@ -766,6 +767,7 @@ document.getElementById('btn-atualizar').addEventListener('click', async () => {
   tituloAtualizacao.textContent = 'Procurando atualização…';
   notasAtualizacao.textContent = 'Consultando o canal do Mestre.';
   btnAplicarAtualizacao.disabled = true;
+  btnAplicarAtualizacao.hidden = true;
   avisoAtualizacao.hidden = false;
   try {
     const r = await window.painel.verificarAtualizacao();

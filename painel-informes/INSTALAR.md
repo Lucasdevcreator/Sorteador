@@ -7,9 +7,9 @@ digitar comando. Veja o arquivo ATUALIZACAO.md.
 
 1. Baixe o `painel-informes-v11.zip`.
 2. Clique com o botão direito nele e escolha **Extrair tudo**.
-3. Abra a pasta **Painel-de-Informes-V11** que sair da extração. Não use as pastas das versões antigas.
+3. Abra a pasta **Painel-de-Informes-V12** que sair da extração. Não use as pastas das versões antigas.
 4. Clique duas vezes no **ABRIR.bat**.
-5. A janela preta tem que mostrar **VERSAO 11** logo no começo. Se não mostrar, você abriu a pasta antiga: feche e abra a pasta da versão 11.
+5. A janela preta tem que mostrar **VERSAO 12** logo no começo. Se não mostrar, você abriu a pasta antiga: feche e abra a pasta da versão 11.
 6. Como a versão anterior já preparou tudo neste computador, abre rápido. Não feche a janela preta enquanto ela trabalha.
 7. O telefonezinho nasce no cantinho inferior direito, sempre por cima de tudo.
 

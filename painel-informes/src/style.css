@@ -1,4 +1,6 @@
-* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent;
+  scrollbar-width: none !important; -ms-overflow-style: none !important; }
+*::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
 html, body { height: 100%; background: transparent; overflow: hidden;
   font-family: -apple-system, "Segoe UI", system-ui, sans-serif; }
 /* Margem transparente em volta: só o telefone arredondado aparece,
@@ -7,7 +9,12 @@ body { padding: 0; background: transparent; }
 
 /* Moldura do telefone: arrasta a janela para qualquer lugar */
 .frame {
-  height: 100%; padding: 9px; border-radius: 56px;
+  /* Desenho fixo de telefone (378x800) escalado por inteiro: ao
+     aumentar ou diminuir a janela, tudo cresce junto, igual no
+     aparelho, sem barra lateral e sem deformar. */
+  position: absolute; left: 0; top: 0; width: 378px; height: 800px;
+  transform-origin: top left;
+  padding: 9px; border-radius: 56px;
   background: linear-gradient(145deg, #3a3a3c, #111 30%, #2c2c2e 55%, #000 80%, #3a3a3c);
   /* Sem sombra externa: ela era recortada no retangulo da janela e
      aparecia como quadrado cinzento em volta do telefone. */
@@ -392,3 +399,19 @@ body.interna-aberta .home-indicator { background: rgba(60,60,67,.85); box-shadow
 #tela-web.web-tela-cheia .interna-topo { display: none; }
 #tela-web.web-tela-cheia .dica { display: none !important; }
 #tela-web.web-tela-cheia #web-container { flex: 1; }
+
+/* Alca discreta no cantinho: arraste para aumentar ou diminuir o
+   celularzinho de forma igualitaria. Fica sobre a moldura, sem
+   mudar o design da tela. */
+.alca-tamanho {
+  position: absolute; right: 2px; bottom: 2px; width: 34px; height: 34px;
+  z-index: 90; cursor: nwse-resize; -webkit-app-region: no-drag;
+  touch-action: none; border-radius: 0 0 48px 0;
+}
+.alca-tamanho::after {
+  content: ""; position: absolute; right: 9px; bottom: 9px;
+  width: 12px; height: 12px; opacity: .55;
+  border-right: 2.5px solid rgba(255,255,255,.9);
+  border-bottom: 2.5px solid rgba(255,255,255,.9);
+  border-bottom-right-radius: 8px;
+}

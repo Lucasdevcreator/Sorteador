@@ -1,11 +1,11 @@
 @echo off
 chcp 65001 >nul
-title Painel de Informes - VERSAO 11
+title Painel de Informes - VERSAO 12
 cd /d "%~dp0"
 echo ============================================================
-echo   PAINEL DE INFORMES - VERSAO 11
-echo   Se nao estiver escrito VERSAO 11 aqui, voce abriu a pasta
-echo   antiga. Feche e abra a pasta Painel-de-Informes-V11.
+echo   PAINEL DE INFORMES - VERSAO 12
+echo   Se nao estiver escrito VERSAO 12 aqui, voce abriu a pasta
+echo   antiga. Feche e abra a pasta Painel-de-Informes-V12.
 echo ============================================================
 echo.
 

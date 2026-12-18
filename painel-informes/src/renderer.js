@@ -72,6 +72,57 @@ function mostrar(id) {
 document.querySelectorAll('[data-voltar]').forEach(b => b.addEventListener('click', () => mostrar('inicio')));
 document.getElementById('home-indicator').addEventListener('click', () => mostrar('inicio'));
 
+/* ---------- Tamanho proporcional, 100% responsivo ----------
+   O desenho do telefone e fixo (378x800) e escala por inteiro com a
+   janela: aumentar ou diminuir cresce tudo junto, igual no aparelho,
+   WhatsApp, galeria, camera e todas as telas, sem barra lateral. */
+const frameEl = document.getElementById('frame');
+let escalaAtual = 1;
+function ajustarEscala() {
+  const escala = Math.min(window.innerWidth / 378, window.innerHeight / 800);
+  escalaAtual = escala;
+  frameEl.style.transform = 'scale(' + escala + ')';
+}
+window.addEventListener('resize', ajustarEscala);
+ajustarEscala();
+
+/* Arrastar o cantinho inferior direito aumenta e diminui de forma
+   igualitaria. Os botoes nos tres pontinhos fazem o mesmo em passos. */
+(function () {
+  const alca = document.getElementById('alca-tamanho');
+  let arrastando = null;
+  let pendente = null;
+  function pedir(largura) {
+    if (!window.painel || !window.painel.redimensionar) return;
+    pendente = largura;
+    requestAnimationFrame(() => {
+      if (pendente != null) { window.painel.redimensionar(pendente); pendente = null; }
+    });
+  }
+  if (alca) {
+    alca.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      arrastando = { x: e.screenX, y: e.screenY, largura: window.innerWidth };
+      try { alca.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    alca.addEventListener('pointermove', (e) => {
+      if (!arrastando) return;
+      const dx = e.screenX - arrastando.x;
+      const dy = (e.screenY - arrastando.y) * (378 / 800);
+      const delta = Math.abs(dx) > Math.abs(dy) ? dx : dy;
+      pedir(arrastando.largura + delta);
+    });
+    const soltar = () => { arrastando = null; };
+    alca.addEventListener('pointerup', soltar);
+    alca.addEventListener('pointercancel', soltar);
+  }
+  const menor = document.getElementById('btn-tamanho-menor');
+  const maior = document.getElementById('btn-tamanho-maior');
+  if (menor) menor.addEventListener('click', () => pedir(window.innerWidth * 0.88));
+  if (maior) maior.addEventListener('click', () => pedir(window.innerWidth * 1.14));
+})();
+
+
 /* ---------- Grade e dock: ícones que se movem, posição lembrada ---------- */
 const selos = {}; // id -> elemento do selo
 /* Uma fileira só na grade, descida para a primeira base de aplicativos
@@ -184,7 +235,8 @@ function prepararArrasto(botao, app) {
       const r = botao.getBoundingClientRect();
       clone = botao.cloneNode(true);
       clone.className = 'app arrastando-clone';
-      clone.style.width = r.width + 'px';
+      clone.style.width = (r.width / escalaAtual) + 'px';
+      clone.style.transformOrigin = 'top left';
       clone.style.left = r.left + 'px';
       clone.style.top = r.top + 'px';
       document.body.appendChild(clone);
@@ -197,7 +249,7 @@ function prepararArrasto(botao, app) {
         return;
       }
       clone.style.transform =
-        `translate(${ev.clientX - inicioX}px, ${ev.clientY - inicioY}px) scale(1.12)`;
+        `translate(${ev.clientX - inicioX}px, ${ev.clientY - inicioY}px) scale(${escalaAtual * 1.12})`;
       clone.style.display = 'none';
       const sob = document.elementFromPoint(ev.clientX, ev.clientY);
       clone.style.display = '';

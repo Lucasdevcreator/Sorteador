@@ -82,6 +82,19 @@ function ajustarEscala() {
   const escala = Math.min(window.innerWidth / 378, window.innerHeight / 800);
   escalaAtual = escala;
   frameEl.style.transform = 'scale(' + escala + ')';
+  // A escala da moldura NAO alcanca a pagina embutida (webview): ela
+  // continuava no tamanho antigo quando o celularzinho crescia, e o
+  // WhatsApp ficava com cara de web, sem acompanhar o ajuste. Por
+  // isso cada pagina embutida e redimensionada na mao, na mesma
+  // proporcao, mantendo a largura de celular (360) por dentro.
+  try { webviews.forEach((wv) => aplicarTamanhoWebview(wv)); } catch (e) {}
+}
+function aplicarTamanhoWebview(wv) {
+  const s = escalaAtual || 1;
+  wv.style.width = (s * 100) + '%';
+  wv.style.height = (s * 100) + '%';
+  wv.style.transform = 'scale(' + (1 / s) + ')';
+  try { if (wv.setZoomFactor) wv.setZoomFactor(s); } catch (e) {}
 }
 window.addEventListener('resize', ajustarEscala);
 ajustarEscala();
@@ -331,55 +344,130 @@ const CSS_SEM_BARRAS =
   'html,body{overflow-x:hidden!important;max-width:100vw!important}' +
   '::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}' +
   '*{scrollbar-width:none!important;-ms-overflow-style:none!important}';
-const CSS_WHATSAPP_QR =
-  'html,body,#app{min-width:0!important;width:100%!important}' +
-  '#app>div{min-width:0!important}' +
-  'canvas{max-width:78vw!important;height:auto!important}';
 /* WhatsApp como no celular: tela unica, sem cara de web. A pagina
    oficial continua a mesma (conexao por QR code quando desconectado),
    mas a apresentacao e a do aparelho: lista ocupando a tela toda,
-   conversa deslizando por cima ocupando a tela toda, sem trilho
-   lateral de icones, sem painel de boas-vindas e sem faixas de
-   baixar aplicativo ou de aparelhos conectados. */
+   conversa deslizando por cima ocupando a tela toda com botao de
+   voltar, sem trilho lateral de icones, sem painel de boas-vindas,
+   sem faixas de baixar aplicativo e sem texto de aparelhos
+   conectados. Login limpo: so o QR code centralizado. */
 const CSS_WHATSAPP =
   'html,body,#app{width:100%!important;min-width:0!important;height:100%!important;overflow:hidden!important}' +
-  '#app>div{width:100%!important;min-width:0!important;max-width:100%!important}' +
-  '#wa-panes{display:flex!important;width:100%!important;height:100%!important;overflow:hidden!important;' +
-  'transition:transform .25s ease!important}' +
+  '#app>div{width:100%!important;min-width:0!important;max-width:100%!important;height:100%!important}' +
+  '.painel-oculto{display:none!important}' +
+  '#wa-panes{display:flex!important;flex-direction:row!important;width:100%!important;height:100%!important;' +
+  'overflow:hidden!important;transition:transform .25s ease!important}' +
   '#side{flex:0 0 100%!important;width:100%!important;max-width:100%!important;min-width:0!important;height:100%!important}' +
   '#main{flex:0 0 100%!important;width:100%!important;max-width:100%!important;min-width:0!important;height:100%!important}' +
-  'body.wa-conversa-aberta #wa-panes{transform:translateX(-100%)!important}' +
-  /* some o trilho lateral de icones da versao web */
-  'header~nav,[data-testid="chatlist-header"]~div nav{display:none!important}' +
-  /* sem faixas de baixar aplicativo / notificacao do navegador */
-  '[data-testid="banner"],[data-testid="intro-title"],[data-testid="intro-text"]{display:none!important}' +
-  /* tela de QR code limpa, como a do celular: so o codigo, centralizado */
-  'body.wa-qr #app{display:flex!important;align-items:center!important;justify-content:center!important}' +
-  'body.wa-qr canvas{max-width:82vw!important;height:auto!important}' +
-  /* conversa: cabecalho e campo de mensagem grudados, como no aparelho */
+  '#main{display:none!important}' +
+  'body.wa-conversa #side{display:none!important}' +
+  'body.wa-conversa #main{display:flex!important;flex-direction:column!important;animation:painel-entra .22s ease!important}' +
+  '@keyframes painel-entra{from{transform:translateX(42px);opacity:.35}to{transform:none;opacity:1}}' +
+  'body.wa-conversa #main header{padding-left:52px!important}' +
+  '[data-testid="banner"]{display:none!important}' +
   '#main header{position:sticky!important;top:0!important;z-index:5!important}' +
-  '#main footer{position:sticky!important;bottom:0!important;z-index:5!important}';
+  '#main footer{position:sticky!important;bottom:0!important;z-index:5!important}' +
+  '#painel-voltar{position:fixed;left:8px;top:12px;z-index:9999;width:38px;height:38px;border:0;' +
+  'border-radius:50%;background:#00a884;color:#fff;font-size:26px;line-height:1;cursor:pointer;' +
+  'display:none;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(0,0,0,.3)}' +
+  'body.wa-conversa #painel-voltar{display:flex!important}' +
+  'body.wa-qr{background:#fff!important}' +
+  'body.wa-qr #app{display:flex!important;align-items:center!important;justify-content:center!important;background:#fff!important}' +
+  '.painel-qr-caixa{margin:auto!important;text-align:center!important;background:#fff!important;height:100%!important;' +
+  'display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;' +
+  'box-shadow:none!important;border:0!important;max-width:100vw!important}' +
+  'body.wa-qr canvas{width:min(72vw,300px)!important;height:auto!important;max-width:72vw!important}' +
+  '#painel-qr-titulo{position:fixed;left:0;right:0;top:9%;z-index:9999;text-align:center;' +
+  'font:700 30px -apple-system,"Segoe UI",system-ui,sans-serif;color:#00a884;display:none}' +
+  'body.wa-qr #painel-qr-titulo{display:block!important}';
 const JS_WHATSAPP = `(function(){
-  if(window.__painelWaMobile) return; window.__painelWaMobile=true;
-  function ajustar(){
-    var side=document.querySelector('#side'), main=document.querySelector('#main');
-    if(side&&side.parentElement) side.parentElement.id='wa-panes';
-    var aberta=!!(main&&main.querySelector('footer'));
-    document.body.classList.toggle('wa-conversa-aberta',aberta);
-    /* Desconectado: so o QR code oficial, sem texto de aparelhos
-       conectados embaixo ocupando a tela. */
-    var qr=document.querySelector('canvas');
-    document.body.classList.toggle('wa-qr',!!qr&&!side);
-    if(qr&&!side){
-      var caixa=qr;
-      for(var i=0;i<6&&caixa.parentElement;i++) caixa=caixa.parentElement;
-      document.querySelectorAll('#app a,#app ol,#app ul').forEach(function(el){
-        if(!el.contains(qr)) el.style.display='none';
+  if(window.__painelWaMobile) { if(window.__painelWaAjustar) window.__painelWaAjustar(); return; }
+  window.__painelWaMobile=true;
+  var manualLista=false, ajustando=false;
+  function garantirEstilo(){
+    if(document.getElementById('painel-wa-estilo')) return;
+    var st=document.createElement('style'); st.id='painel-wa-estilo';
+    st.textContent=${JSON.stringify(CSS_WHATSAPP)};
+    (document.head||document.documentElement).appendChild(st);
+  }
+  function garantirBotoes(){
+    if(!document.body) return;
+    if(!document.getElementById('painel-voltar')){
+      var b=document.createElement('button'); b.id='painel-voltar'; b.type='button';
+      b.textContent='\\u2039'; b.title='Voltar para as conversas';
+      b.addEventListener('click',function(){
+        manualLista=true;
+        document.body.classList.remove('wa-conversa');
+        try{
+          var ev=new KeyboardEvent('keydown',{key:'Escape',code:'Escape',keyCode:27,bubbles:true});
+          (document.activeElement||document.body).dispatchEvent(ev);
+          document.dispatchEvent(ev);
+        }catch(e){}
+        setTimeout(ajustar,350);
       });
+      document.body.appendChild(b);
+    }
+    if(!document.getElementById('painel-qr-titulo')){
+      var t=document.createElement('div'); t.id='painel-qr-titulo'; t.textContent='WhatsApp';
+      document.body.appendChild(t);
     }
   }
+  function ocultarIrmaos(no,manter){
+    if(!no||!no.parentElement) return;
+    Array.prototype.forEach.call(no.parentElement.children,function(filho){
+      if(filho!==no&&(!manter||manter.indexOf(filho)<0)&&
+         filho.id!=='painel-voltar'&&filho.id!=='painel-qr-titulo'&&
+         !filho.classList.contains('painel-oculto')){
+        filho.classList.add('painel-oculto');
+      }
+    });
+  }
+  function ajustar(){
+    if(ajustando||!document.body) return; ajustando=true;
+    try{
+      garantirEstilo(); garantirBotoes();
+      var side=document.querySelector('#side');
+      var main=document.querySelector('#main');
+      var qr=document.querySelector('canvas');
+      if(side&&side.parentElement){
+        document.body.classList.remove('wa-qr');
+        side.parentElement.id='wa-panes';
+        /* some o trilho lateral de icones da versao web */
+        ocultarIrmaos(side,[main]);
+        var conversa=!!(main&&main.querySelector('footer'));
+        if(conversa&&!manualLista) document.body.classList.add('wa-conversa');
+        if(!conversa){ manualLista=false; document.body.classList.remove('wa-conversa'); }
+      }else if(qr){
+        document.body.classList.add('wa-qr');
+        document.body.classList.remove('wa-conversa');
+        /* Login limpo mobile: so a cadeia do QR code fica na tela,
+           centralizada, sem instrucoes nem aviso embaixo. O botao
+           oficial de recarregar o codigo fica, dentro da caixa. */
+        var no=qr.parentElement;
+        while(no&&no.id!=='app'&&no!==document.body){
+          no.classList.add('painel-qr-caixa');
+          ocultarIrmaos(no,null);
+          no=no.parentElement;
+        }
+      }
+    }catch(e){}
+    ajustando=false;
+  }
+  window.__painelWaAjustar=ajustar;
+  document.addEventListener('click',function(e){
+    var side=document.querySelector('#side');
+    if(side&&e.target&&side.contains(e.target)){
+      manualLista=false;
+      setTimeout(ajustar,300); setTimeout(ajustar,800);
+    }
+  },true);
+  var pendente=false;
+  new MutationObserver(function(){
+    if(pendente) return; pendente=true;
+    requestAnimationFrame(function(){ pendente=false; ajustar(); });
+  }).observe(document.documentElement,{childList:true,subtree:true});
+  setInterval(ajustar,1500);
   ajustar();
-  new MutationObserver(ajustar).observe(document.body,{childList:true,subtree:true});
 })();`;
 
 function obterWebview(app) {
@@ -389,16 +477,17 @@ function obterWebview(app) {
   wv.setAttribute('useragent', app.mobile ? UA_CELULAR : UA_COMPUTADOR);
   wv.setAttribute('allowpopups', '');
   wv.style.display = 'none';
-  wv.addEventListener('dom-ready', () => {
+  aplicarTamanhoWebview(wv);
+  const prepararPagina = () => {
+    aplicarTamanhoWebview(wv);
     try { wv.insertCSS(CSS_SEM_BARRAS); } catch (e) {}
     if (app.id === 'whatsapp') {
-      // Pagina oficial no tamanho do telefone: lista e conversa em
-      // tela unica, QR code inteiro e legivel quando desconectado.
-      try { wv.setZoomFactor(0.9); } catch (e) {}
-      try { wv.insertCSS(CSS_WHATSAPP_QR + CSS_WHATSAPP); } catch (e) {}
+      try { wv.insertCSS(CSS_WHATSAPP); } catch (e) {}
       try { wv.executeJavaScript(JS_WHATSAPP); } catch (e) {}
     }
-  });
+  };
+  wv.addEventListener('dom-ready', prepararPagina);
+  wv.addEventListener('did-finish-load', prepararPagina);
   wv.setAttribute('src', app.url);
   webContainer.appendChild(wv);
   webviews.set(app.id, wv);
@@ -421,6 +510,7 @@ function abrirApp(app) {
   webviews.forEach(wv => { wv.style.display = 'none'; });
   webAtual = obterWebview(app);
   webAtual.style.display = 'flex';
+  aplicarTamanhoWebview(webAtual);
   mostrar('web');
 }
 document.getElementById('web-recarregar').addEventListener('click', () => {

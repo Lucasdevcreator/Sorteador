@@ -1,6 +1,6 @@
 # Conexão direta com o Mestre
 
-A versão 13 é a última instalação manual. Daqui para frente, atualização
+A instalação manual foi até a versão 11. Daqui para frente, atualização
 chega dentro do celularzinho, sem baixar zip e sem digitar comando.
 
 ## Como funciona
@@ -18,10 +18,9 @@ chega dentro do celularzinho, sem baixar zip e sem digitar comando.
 5. Guarda cópia da versão atual, aplica, reabre sozinho. Se a versão
    nova não subir, volta para a anterior sozinho e reabre.
 
-## Passo único para ligar o canal
+## Canal ligado
 
-Criar o repositório `painel-informes` na conta do Lucas no GitHub,
-só com o código do programa, sem nenhum dado pessoal. O Mestre publica
-nele o `atualizacao.json` assinado e o pacote de cada versão nova.
-Enquanto o repositório não existir, o Painel funciona normal e a
-busca de atualização apenas avisa que o canal ainda não respondeu.
+O canal usa o repositório `Lucasdevcreator/Sorteador`, autorizado pelo
+Lucas em 2026-12-18, sem tocar nos repositórios da Larissa nem do
+prontuário. O Mestre publica nele o `atualizacao.json` assinado e o
+pacote de cada versão nova.

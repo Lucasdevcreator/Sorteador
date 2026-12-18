@@ -1,7 +1,7 @@
 {
-  "versao": "14.0.0",
-  "arquivo": "https://raw.githubusercontent.com/Lucasdevcreator/Sorteador/main/pacote-v14.zip.b64",
-  "sha256": "5b758d3dca9c5033e49eed57ce19e4dda4e80f7c0feae54afacbde3c031195c1",
-  "notas": "Ao atualizar, o celularzinho nao some da tela: reabre no mesmo lugar em que estava. Mantem tudo da versao 13.",
-  "assinatura": "0FAsrUTkxnuakMw+33bhfp5tEYlZW/+x8sMP00ZVZdiiZjISOT9dqEPRi37at/+m19oyiOxfDn+CzOxcHFYfCQ=="
+  "versao": "15.0.0",
+  "arquivo": "https://raw.githubusercontent.com/Lucasdevcreator/Sorteador/main/pacote-v15.zip.b64",
+  "sha256": "51c89932e730fea4d0e62a35fa3be40c843c451e707293d9322ce8b2faaefa19",
+  "notas": "WhatsApp mobile de verdade dentro do celularzinho: login limpo so com o QR code centralizado, lista e conversa em tela unica com botao de voltar, sem cara de web. A tela acompanha o tamanho quando voce aumenta ou diminui o celularzinho.",
+  "assinatura": "VjrvCw/sL2jYdGVJI0tj33seKoONX32G2kax14VP6eEfIKojZuHI6gUe1E4fxvEU+6WPD4PCzb1ctAyNbLF/Cw=="
 }

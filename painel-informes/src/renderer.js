@@ -2,28 +2,14 @@
 
 /* ---------- Ícones desenhados em SVG, no padrão da tela inicial do Lucas ---------- */
 const ICONES = {
-  fotos: `<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#fff"/><g opacity=".82">
-    ${['#f6c343','#f08a24','#e94f37','#e5639e','#9b59c9','#4a7ddb','#35a7d9','#63b84f'].map((c, i) =>
-      `<ellipse cx="50" cy="31" rx="11" ry="19" fill="${c}" transform="rotate(${i * 45} 50 50)"/>`).join('')}
-    </g></svg>`,
-  camera: `<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#e8e8ec"/>
-    <circle cx="50" cy="50" r="34" fill="#2c2c30"/><circle cx="50" cy="50" r="27" fill="#101418"/>
-    <circle cx="50" cy="50" r="19" fill="#1b2a44"/><circle cx="50" cy="50" r="11" fill="#0a1226"/>
-    <circle cx="42" cy="41" r="6" fill="#7fb2ff" opacity=".85"/><circle cx="58" cy="60" r="3.5" fill="#bcd6ff" opacity=".6"/></svg>`,
-  gmail: `<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#fff"/>
-    <path d="M16 78V30l10-8v56Z" fill="#4285f4"/><path d="M84 78V30l-10-8v56Z" fill="#34a853"/>
-    <path d="M16 30l34 26 34-26-10-8-24 18-24-18Z" fill="#ea4335"/>
-    <path d="M26 22l24 18v12L26 34Z" fill="#fbbc04" opacity=".0"/>
-    <path d="M74 22 50 40v12l24-18Z" fill="#fbbc04" opacity=".55"/></svg>`,
-  safari: `<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#fff"/>
-    <circle cx="50" cy="50" r="38" fill="#1a8cff"/><circle cx="50" cy="50" r="38" fill="url(#lg-sf)"/>
-    <defs><linearGradient id="lg-sf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5ac8fa"/><stop offset="1" stop-color="#0a5cff"/></linearGradient></defs>
-    ${Array.from({ length: 24 }, (_, i) => {
-      const a = i * 15 * Math.PI / 180, r1 = i % 6 === 0 ? 30 : 33.5;
-      return `<line x1="${50 + r1 * Math.sin(a)}" y1="${50 - r1 * Math.cos(a)}" x2="${50 + 36 * Math.sin(a)}" y2="${50 - 36 * Math.cos(a)}" stroke="#fff" stroke-width="${i % 6 === 0 ? 2 : 1.2}"/>`;
-    }).join('')}
-    <path d="M50 50 68 32l-7 25Z" fill="#ff3b30"/><path d="M50 50 32 68l7-25Z" fill="#fff"/>
-    <circle cx="50" cy="50" r="3" fill="#fff"/></svg>`,
+  bolsa: `<svg viewBox="0 0 100 100"><defs><linearGradient id="lg-bolsa" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#2b3317"/><stop offset="1" stop-color="#11150a"/></linearGradient></defs>
+    <rect width="100" height="100" fill="url(#lg-bolsa)"/>
+    <polyline points="14,72 34,52 47,62 66,34 86,22" fill="none" stroke="#c9a86a"
+      stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M68 20h19v19" fill="none" stroke="#34c759" stroke-width="7"
+      stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="34" cy="52" r="5" fill="#f3e7c8"/><circle cx="66" cy="34" r="5" fill="#f3e7c8"/></svg>`,
   telefone: `<svg viewBox="0 0 100 100"><defs><linearGradient id="lg-tel" x1="0" y1="0" x2="0" y2="1">
     <stop offset="0" stop-color="#5be584"/><stop offset="1" stop-color="#12b76a"/></linearGradient></defs>
     <rect width="100" height="100" fill="url(#lg-tel)"/>
@@ -49,11 +35,7 @@ const ICONES = {
 
 /* ---------- Aplicativos, na ordem da tela inicial do Lucas ---------- */
 const APPS = [
-  { id: 'fotos', nome: 'Fotos', sub: 'Fotos do computador', tipo: 'fotos' },
-  { id: 'camera', nome: 'Câmera', sub: 'Webcam do computador', tipo: 'camera' },
-  { id: 'gmail', nome: 'Gmail', sub: 'E-mail', tipo: 'web', mobile: true, url: 'https://mail.google.com/',
-    dica: 'Entre com a sua conta Google pelo login oficial, dentro do celularzinho.' },
-  { id: 'safari', nome: 'Safari', sub: 'Google', tipo: 'web', mobile: true, url: 'https://www.google.com/' },
+  { id: 'bolsa', nome: 'Bolsa', sub: 'Bolsa de valores em tempo real', tipo: 'bolsa' },
   { id: 'telefone', nome: 'Telefone', sub: 'Sem contatos', tipo: 'telefone' },
   { id: 'instagram', nome: 'Instagram', sub: 'Rede social', tipo: 'web', mobile: true, url: 'https://www.instagram.com/',
     dica: 'Faça o login do Instagram aqui dentro, como num celular.' },
@@ -67,7 +49,6 @@ const telas = document.querySelectorAll('.tela');
 function mostrar(id) {
   telas.forEach(t => t.classList.toggle('ativa', t.id === 'tela-' + id));
   document.body.classList.toggle('interna-aberta', id !== 'inicio');
-  if (id !== 'camera') pararCamera();
 }
 document.querySelectorAll('[data-voltar]').forEach(b => b.addEventListener('click', () => mostrar('inicio')));
 document.getElementById('home-indicator').addEventListener('click', () => mostrar('inicio'));
@@ -75,7 +56,7 @@ document.getElementById('home-indicator').addEventListener('click', () => mostra
 /* ---------- Tamanho proporcional, 100% responsivo ----------
    O desenho do telefone e fixo (378x800) e escala por inteiro com a
    janela: aumentar ou diminuir cresce tudo junto, igual no aparelho,
-   WhatsApp, galeria, camera e todas as telas, sem barra lateral. */
+   WhatsApp, bolsa e todas as telas, sem barra lateral. */
 const frameEl = document.getElementById('frame');
 let escalaAtual = 1;
 function ajustarEscala() {
@@ -142,7 +123,7 @@ const selos = {}; // id -> elemento do selo
    logo acima do Buscar, e dock de três: Telefone na esquerda, Instagram
    no centro e WhatsApp na direita. */
 const ORDEM_PADRAO = {
-  grade: ['fotos', 'camera', 'gmail', 'safari'],
+  grade: [],
   dock: ['telefone', 'instagram', 'whatsapp']
 };
 function carregarOrdem() {
@@ -169,7 +150,7 @@ function carregarOrdem() {
       }
     }
     if (!salvo) return JSON.parse(JSON.stringify(ORDEM_PADRAO));
-    const validos = new Set(APPS.map(a => a.id).filter(id => id !== 'informes'));
+    const validos = new Set(APPS.map(a => a.id).filter(id => id !== 'informes' && id !== 'bolsa'));
     const vistos = new Set();
     const limpar = (lista, tamanho) => {
       const saida = [];
@@ -180,7 +161,7 @@ function carregarOrdem() {
       }
       return saida;
     };
-    const ordem = { grade: limpar(salvo.grade, 4), dock: limpar(salvo.dock, 3) };
+    const ordem = { grade: [], dock: limpar((salvo.dock || []).concat(salvo.grade || []), 3) };
     // aplicativo novo ou que faltou entra no primeiro lugar livre
     validos.forEach(id => {
       if (vistos.has(id)) return;
@@ -327,14 +308,13 @@ const webviews = new Map();
 let webAtual = null;
 
 /* Toda aba abre como aplicativo mobile, no tamanho do telefone:
-   Gmail, Instagram e Google recebem a identidade de um iPhone e
+   Instagram recebe a identidade de um iPhone e
    entregam a versão mobile; o WhatsApp Web continua o oficial, mas
    em tela única responsiva, parecendo o WhatsApp mesmo. Barra de
    rolagem lateral e de baixo some em todas. */
 /* Identidade de navegador comum, sem a marca de aplicativo embutido:
    era ela que fazia o Google recusar o login ("navegador nao seguro")
-   e o WhatsApp Web nao abrir espelhado aqui dentro. Gmail, Instagram
-   e Google se apresentam como Chrome de celular e entregam a versao
+   e o WhatsApp Web nao abrir espelhado aqui dentro. O Instagram se apresenta como Chrome de celular e entregam a versao
    mobile; o WhatsApp Web exige Chrome de computador. */
 const UA_CELULAR = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 ' +
   '(KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';
@@ -497,8 +477,7 @@ function obterWebview(app) {
 
 function abrirApp(app) {
   if (app.tipo === 'informes') { mostrar('informes'); zerarInformes(); return; }
-  if (app.tipo === 'camera') { mostrar('camera'); return; }
-  if (app.tipo === 'fotos') { mostrar('fotos'); return; }
+  if (app.tipo === 'bolsa') { mostrar('bolsa'); carregarBolsa(); return; }
   if (app.tipo === 'telefone') { mostrar('telefone'); return; }
   document.getElementById('web-titulo').textContent = app.nome;
   const dica = document.getElementById('web-dica');
@@ -517,9 +496,9 @@ document.getElementById('web-recarregar').addEventListener('click', () => {
   if (webAtual && webAtual.reload) webAtual.reload();
 });
 
-/* Selos reais: WhatsApp e Gmail põem o número de não lidas no título da página */
+/* Selo real: o WhatsApp põe o número de não lidas no título da página */
 function vigiarTitulo(app, wv) {
-  if (app.id !== 'whatsapp' && app.id !== 'gmail') return;
+  if (app.id !== 'whatsapp') return;
   wv.addEventListener('page-title-updated', (e) => {
     const m = /\((\d+)\)/.exec(e.title || '');
     const numero = m ? parseInt(m[1], 10) : 0;
@@ -528,17 +507,13 @@ function vigiarTitulo(app, wv) {
     atualizarSelo(app.id, numero);
     if (anterior !== undefined && numero > anterior) {
       const novas = numero - anterior;
-      adicionarAviso(
-        app.id === 'whatsapp' ? 'WhatsApp' : 'Gmail',
-        app.id === 'whatsapp'
-          ? (novas === 1 ? 'Chegou uma mensagem nova.' : `Chegaram ${novas} mensagens novas.`)
-          : (novas === 1 ? 'Chegou um e-mail novo.' : `Chegaram ${novas} e-mails novos.`),
-        false
-      );
+      adicionarAviso('WhatsApp',
+        novas === 1 ? 'Chegou uma mensagem nova.' : `Chegaram ${novas} mensagens novas.`,
+        false);
     }
   });
 }
-/* WhatsApp e Gmail nascem na primeira abertura, ja no tamanho do
+/* O WhatsApp nasce na primeira abertura, ja no tamanho do
    telefone. Antes nasciam escondidos com tamanho zero e o WhatsApp
    nao montava a tela nem o QR code. Depois de abertos uma vez,
    ficam vivos escondidos e o selo e o aviso continuam chegando. */
@@ -631,31 +606,6 @@ document.getElementById('chk-windows').addEventListener('change', (e) => {
 });
 
 /* ---------- Telefone: sem contatos e sem funcionalidade, como pedido ---------- */
-
-/* ---------- Câmera ---------- */
-let cameraStream = null;
-const cameraVideo = document.getElementById('camera-video');
-const cameraMsg = document.getElementById('camera-msg');
-document.getElementById('camera-btn').addEventListener('click', async () => {
-  if (cameraStream) { pararCamera(); cameraMsg.textContent = 'Câmera desligada. Toque no botão para abrir de novo.'; return; }
-  try {
-    cameraStream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: 'user', width: { ideal: 720 }, height: { ideal: 1280 },
-               aspectRatio: { ideal: 9 / 16 } },
-      audio: false
-    });
-    cameraVideo.srcObject = cameraStream;
-    cameraMsg.textContent = '';
-  } catch (e) {
-    cameraMsg.textContent = 'Não consegui abrir a câmera deste computador. Confira se ela está conectada e se o Windows permitiu o uso.';
-  }
-});
-function pararCamera() {
-  if (!cameraStream) return;
-  cameraStream.getTracks().forEach(t => t.stop());
-  cameraStream = null;
-  cameraVideo.srcObject = null;
-}
 
 /* ---------- Buscar ---------- */
 const busca = document.getElementById('busca');
@@ -784,40 +734,102 @@ document.addEventListener('pointerdown', (e) => {
   if (!menuOpcoes.hidden && !e.target.closest('.menu-area')) fecharMenu();
 });
 
-/* ---------- Fotos deste computador, só aqui dentro ---------- */
-const fotosInput = document.getElementById('fotos-input');
-const fotosGrade = document.getElementById('fotos-grade');
-function mostrarFotos(fontes) {
-  if (!fontes.length) return;
-  fotosGrade.innerHTML = '';
-  fontes.forEach(fonte => {
-    const img = document.createElement('img');
-    img.src = fonte.src;
-    img.alt = fonte.nome;
-    img.title = fonte.nome;
-    img.loading = 'lazy';
-    img.addEventListener('click', () => img.classList.toggle('grande'));
-    fotosGrade.appendChild(img);
+/* ---------- Bolsa de valores em tempo real ----------
+   Cotacoes reais puxadas da fonte publica, atualizando sozinhas.
+   Se a fonte falhar, mostra indisponivel ou a ultima cotacao com o
+   horario dela. Numero inventado, nunca. */
+let ultimasCotacoes = [];
+let ultimoHorarioBolsa = null;
+function formatarPreco(c) {
+  if (c.moeda === 'pts') {
+    return c.preco.toLocaleString('pt-BR', { maximumFractionDigits: 0 }) + ' pts';
+  }
+  return c.preco.toLocaleString('pt-BR', {
+    style: 'currency', currency: c.moeda,
+    minimumFractionDigits: 2, maximumFractionDigits: 2
   });
 }
-document.getElementById('fotos-escolher').addEventListener('click', async () => {
-  // Permissão: a janela do próprio Windows pede o acesso e ele escolhe.
-  if (window.painel && window.painel.escolherFotos) {
-    try {
-      const caminhos = await window.painel.escolherFotos();
-      mostrarFotos((caminhos || []).map(caminho => ({
-        nome: caminho.split(/[\\/]/).pop(),
-        src: 'file:///' + encodeURI(caminho.replace(/\\/g, '/'))
-      })));
-      return;
-    } catch (e) { /* cai para o seletor comum abaixo */ }
+function formatarVariacao(c) {
+  if (c.variacao == null || !Number.isFinite(c.variacao)) return { texto: '—', classe: '' };
+  const sinal = c.variacao > 0 ? '+' : '';
+  return {
+    texto: sinal + c.variacao.toFixed(2).replace('.', ',') + '%',
+    classe: c.variacao > 0 ? 'sobe' : (c.variacao < 0 ? 'desce' : '')
+  };
+}
+function linhaDoDia(c) {
+  const serie = (c.serie || []).filter(v => Number.isFinite(v));
+  if (serie.length < 2) return '';
+  const min = Math.min(...serie), max = Math.max(...serie);
+  const faixa = (max - min) || 1;
+  const pontos = serie.map((v, i) =>
+    (i / (serie.length - 1) * 64).toFixed(1) + ',' + (22 - (v - min) / faixa * 20).toFixed(1)
+  ).join(' ');
+  const cor = c.variacao != null && c.variacao < 0 ? '#ff3b30' : '#34c759';
+  return `<svg class="bolsa-linha" viewBox="0 0 64 24" aria-hidden="true">` +
+    `<polyline points="${pontos}" fill="none" stroke="${cor}" stroke-width="2" ` +
+    `stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+}
+function pintarBolsa() {
+  const linhas = document.getElementById('bolsa-widget-linhas');
+  const hora = document.getElementById('bolsa-widget-hora');
+  const lista = document.getElementById('bolsa-lista');
+  const grande = document.getElementById('bolsa-grande');
+  const grandeSub = document.getElementById('bolsa-grande-sub');
+  const rodape = document.getElementById('bolsa-rodape');
+  if (!ultimasCotacoes.length) {
+    linhas.innerHTML = '<span class="bolsa-widget-vazio">Cotações indisponíveis agora</span>';
+    hora.textContent = '';
+    grande.textContent = '—';
+    grandeSub.textContent = 'Cotações indisponíveis agora. Tentando de novo…';
+    lista.innerHTML = '';
+    rodape.textContent = 'Sem número inventado: quando a fonte responder, aparece aqui.';
+    return;
   }
-  fotosInput.click();
+  const horaTexto = ultimoHorarioBolsa
+    ? new Date(ultimoHorarioBolsa).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+    : '';
+  hora.textContent = horaTexto;
+  const destaque = ultimasCotacoes.filter(c => ['IBOV', 'DOLAR', 'PETR4'].includes(c.codigo));
+  linhas.innerHTML = destaque.map(c => {
+    const v = formatarVariacao(c);
+    return `<span class="bolsa-widget-linha"><span class="bolsa-codigo">${c.codigo}</span>` +
+      `<span class="bolsa-preco">${formatarPreco(c)}</span>` +
+      `<span class="bolsa-var ${v.classe}">${v.texto}</span></span>`;
+  }).join('');
+  const ibov = ultimasCotacoes.find(c => c.codigo === 'IBOV') || ultimasCotacoes[0];
+  const vIbov = formatarVariacao(ibov);
+  grande.textContent = formatarPreco(ibov);
+  grandeSub.innerHTML = `Ibovespa <span class="bolsa-var ${vIbov.classe}">${vIbov.texto}</span> hoje`;
+  lista.innerHTML = ultimasCotacoes.map(c => {
+    const v = formatarVariacao(c);
+    return `<div class="bolsa-item"><div class="bolsa-item-nome">` +
+      `<strong>${c.codigo}</strong><small>${c.nome}</small></div>` +
+      `${linhaDoDia(c)}<div class="bolsa-item-valores">` +
+      `<span class="bolsa-preco">${formatarPreco(c)}</span>` +
+      `<span class="bolsa-var ${v.classe}">${v.texto}</span></div></div>`;
+  }).join('');
+  rodape.textContent = 'Atualizado às ' + horaTexto +
+    ' · fonte pública, a bolsa pode ter atraso próprio dela.';
+}
+async function carregarBolsa() {
+  if (!window.painel || !window.painel.bolsa) { pintarBolsa(); return; }
+  try {
+    const r = await window.painel.bolsa();
+    if (r && Array.isArray(r.cotacoes) && r.cotacoes.length) {
+      ultimasCotacoes = r.cotacoes;
+      ultimoHorarioBolsa = r.em || Date.now();
+    }
+  } catch (e) { /* mantem a ultima cotacao, com o horario dela */ }
+  pintarBolsa();
+}
+document.getElementById('bolsa-widget').addEventListener('click', () => {
+  mostrar('bolsa');
+  carregarBolsa();
 });
-fotosInput.addEventListener('change', () => {
-  const arquivos = Array.from(fotosInput.files || []).filter(f => f.type.startsWith('image/'));
-  mostrarFotos(arquivos.map(arquivo => ({ nome: arquivo.name, src: URL.createObjectURL(arquivo) })));
-});
+document.getElementById('bolsa-recarregar').addEventListener('click', carregarBolsa);
+carregarBolsa();
+setInterval(carregarBolsa, 40000);
 
 /* ---------- Conexao direta com o Mestre: atualizacao com um toque ---------- */
 const avisoAtualizacao = document.getElementById('atualizacao-aviso');

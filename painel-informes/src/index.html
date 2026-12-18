@@ -82,7 +82,17 @@
         </div>
         <div class="weather-label">Tempo</div>
 
-        <div class="grade" id="grade"></div>
+        <button class="bolsa-widget" id="bolsa-widget" title="Abrir a bolsa de valores">
+          <span class="bolsa-widget-topo">
+            <span class="bolsa-widget-titulo">Bolsa de valores</span>
+            <span class="bolsa-widget-hora" id="bolsa-widget-hora"></span>
+          </span>
+          <span class="bolsa-widget-linhas" id="bolsa-widget-linhas">
+            <span class="bolsa-widget-vazio">Puxando as cotações…</span>
+          </span>
+        </button>
+        <div class="weather-label">Bolsa</div>
+        <div class="grade" id="grade" hidden></div>
 
         <button class="buscar" id="btn-buscar">
           <svg viewBox="0 0 24 24"><path d="M10.5 3a7.5 7.5 0 1 0 4.9 13.2l4.4 4.4a1.2 1.2 0 0 0 1.7-1.7l-4.4-4.4A7.5 7.5 0 0 0 10.5 3Zm0 2.2a5.3 5.3 0 1 1 0 10.6 5.3 5.3 0 0 1 0-10.6Z"/></svg>
@@ -127,21 +137,21 @@
         </div>
       </section>
 
-      <section id="tela-fotos" class="tela interna">
+      <section id="tela-bolsa" class="tela interna">
         <div class="interna-topo">
           <button class="voltar" data-voltar>‹ Início</button>
-          <div class="interna-titulo">Fotos</div>
-          <span class="interna-espaco"></span>
+          <div class="interna-titulo">Bolsa de valores</div>
+          <button class="web-recarregar" id="bolsa-recarregar" title="Atualizar cotações" aria-label="Atualizar cotações">
+            <svg viewBox="0 0 24 24"><path d="M20.5 12a8.5 8.5 0 1 1-2.5-6L20.5 3.5v5h-5l2.4-2.4A6.5 6.5 0 1 0 18.5 12h2Z"/></svg>
+          </button>
         </div>
-        <div class="fotos-area">
-          <button class="fotos-escolher" id="fotos-escolher">Permitir acesso às fotos do computador</button>
-          <input type="file" id="fotos-input" accept="image/*" multiple hidden>
-          <div class="fotos-grade" id="fotos-grade">
-            <div class="vazio">
-              <div class="vazio-titulo">Nenhuma foto escolhida</div>
-              <div class="vazio-texto">Toque no botão acima, permita o acesso e escolha as fotos deste computador. Elas aparecem aqui dentro, no tamanho do telefone, e nada sai da sua máquina.</div>
-            </div>
+        <div class="bolsa-area">
+          <div class="bolsa-cabecalho">
+            <div class="bolsa-grande" id="bolsa-grande">—</div>
+            <div class="bolsa-grande-sub" id="bolsa-grande-sub">Puxando as cotações…</div>
           </div>
+          <div class="bolsa-lista" id="bolsa-lista"></div>
+          <div class="bolsa-rodape" id="bolsa-rodape"></div>
         </div>
       </section>
 
@@ -155,19 +165,6 @@
         </div>
         <div id="web-container"></div>
         <div class="dica" id="web-dica" hidden></div>
-      </section>
-
-      <section id="tela-camera" class="tela interna">
-        <div class="interna-topo escura">
-          <button class="voltar" data-voltar>‹ Início</button>
-          <div class="interna-titulo">Câmera</div>
-          <span class="interna-espaco"></span>
-        </div>
-        <div class="camera-area">
-          <video id="camera-video" autoplay playsinline muted></video>
-          <div class="camera-msg" id="camera-msg">Toque no botão para abrir a câmera deste computador.</div>
-          <button class="camera-btn" id="camera-btn" aria-label="Abrir câmera"></button>
-        </div>
       </section>
 
       <section id="tela-telefone" class="tela interna">

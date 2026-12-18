@@ -30,7 +30,19 @@ function abrirPrograma() {
 }
 
 (async () => {
-  await esperar(2500); // o Painel antigo fechar de verdade
+  // Espera o Painel antigo fechar de verdade, mas so o necessario:
+  // ele nao some da tela, troca de versao e reabre no mesmo lugar.
+  if (config.pidAntigo) {
+    for (let i = 0; i < 100; i++) {
+      let vivo = true;
+      try { process.kill(config.pidAntigo, 0); } catch (e) { vivo = false; }
+      if (!vivo) break;
+      await esperar(100);
+    }
+  } else {
+    await esperar(1200);
+  }
+  await esperar(250);
   const backup = path.join(config.pastaDados, 'atualizacoes', 'backup-' + config.versaoAtual);
   const sinal = path.join(config.pastaDados, 'atualizacoes', 'subiu.txt');
   try {

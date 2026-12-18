@@ -185,7 +185,20 @@ async function aplicar() {
   // para a anterior se a nova nao der sinal de vida.
   const aplicador = path.join(base, 'aplicar-atualizacao.js');
   fs.copyFileSync(path.join(__dirname, 'aplicar-atualizacao.js'), aplicador);
+  // Guarda posicao e tamanho agora, de forma sincrona, para reabrir
+  // exatamente no mesmo lugar depois de atualizar.
+  try {
+    if (winRef && !winRef.isDestroyed()) {
+      const b = winRef.getBounds();
+      fs.mkdirSync(appRef.getPath('userData'), { recursive: true });
+      fs.writeFileSync(path.join(appRef.getPath('userData'), 'posicao.json'),
+        JSON.stringify({ x: b.x, y: b.y }));
+      fs.writeFileSync(path.join(appRef.getPath('userData'), 'tamanho.json'),
+        JSON.stringify({ largura: b.width }));
+    }
+  } catch (e) { /* posicao antiga ja guardada vale */ }
   const config = {
+    pidAntigo: process.pid,
     pastaPrograma: path.join(__dirname, '..'),
     pastaNova: raiz,
     pastaDados: appRef.getPath('userData'),
@@ -201,7 +214,7 @@ async function aplicar() {
     env: Object.assign({}, process.env, { ELECTRON_RUN_AS_NODE: '1' })
   });
   filho.unref();
-  setTimeout(() => { appRef.exit(0); }, 600);
+  setTimeout(() => { appRef.exit(0); }, 150);
   return { aplicando: true, versao: manifesto.versao };
 }
 

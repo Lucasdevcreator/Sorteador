@@ -415,3 +415,57 @@ body.interna-aberta .home-indicator { background: rgba(60,60,67,.85); box-shadow
   border-bottom: 2.5px solid rgba(255,255,255,.9);
   border-bottom-right-radius: 8px;
 }
+
+/* Bolsa de valores: widget na tela inicial, no lugar da grade antiga,
+   e tela completa mobile com as cotacoes em tempo real. */
+.bolsa-widget {
+  margin-top: auto; width: 100%; text-align: left; cursor: pointer;
+  border: 1px solid rgba(255,255,255,.4); border-radius: 28px;
+  padding: 15px 18px 13px; color: #fff; font-family: inherit;
+  background: linear-gradient(160deg, rgba(43,51,23,.92), rgba(17,21,10,.94));
+  backdrop-filter: blur(18px) saturate(1.3);
+  box-shadow: 0 14px 34px rgba(43,51,23,.4), inset 0 1px 0 rgba(255,255,255,.22);
+  transition: transform .15s;
+}
+.bolsa-widget:hover { transform: scale(1.015); }
+.bolsa-widget:active { transform: scale(.985); }
+.bolsa-widget-topo { display: flex; justify-content: space-between; align-items: baseline; }
+.bolsa-widget-titulo { font-size: 17px; font-weight: 700; color: #f3e7c8; }
+.bolsa-widget-hora { font-size: 12.5px; font-weight: 600; color: rgba(255,255,255,.65); }
+.bolsa-widget-linhas { display: flex; flex-direction: column; gap: 7px; margin-top: 11px; }
+.bolsa-widget-linha {
+  display: grid; grid-template-columns: 74px 1fr auto; align-items: baseline; gap: 8px;
+}
+.bolsa-widget-vazio { font-size: 14.5px; color: rgba(255,255,255,.8); }
+.bolsa-codigo { font-size: 14px; font-weight: 800; letter-spacing: .4px; }
+.bolsa-preco { font-size: 15.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.bolsa-var { font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; color: #8e8e93; }
+.bolsa-var.sobe { color: #34c759; }
+.bolsa-var.desce { color: #ff453a; }
+.bolsa-area {
+  flex: 1; min-height: 0; display: flex; flex-direction: column;
+  padding: 16px 16px 12px; background: #101408; color: #fff;
+}
+.bolsa-cabecalho { flex: none; padding: 4px 4px 14px; }
+.bolsa-grande { font-size: 40px; font-weight: 300; letter-spacing: -.5px; font-variant-numeric: tabular-nums; }
+.bolsa-grande-sub { font-size: 15px; color: rgba(255,255,255,.72); margin-top: 2px; }
+.bolsa-lista {
+  flex: 1; min-height: 0; overflow-y: auto;
+  background: rgba(255,255,255,.07); border-radius: 20px; padding: 4px 14px;
+}
+.bolsa-item {
+  display: flex; align-items: center; gap: 10px; padding: 12px 0;
+}
+.bolsa-item + .bolsa-item { border-top: 1px solid rgba(255,255,255,.1); }
+.bolsa-item-nome { flex: 1; min-width: 0; }
+.bolsa-item-nome strong { display: block; font-size: 16px; letter-spacing: .3px; }
+.bolsa-item-nome small { display: block; font-size: 12.5px; color: rgba(255,255,255,.6);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bolsa-linha { width: 64px; height: 24px; flex: none; }
+.bolsa-item-valores { text-align: right; flex: none; min-width: 96px; }
+.bolsa-item-valores .bolsa-preco { display: block; font-size: 16px; }
+.bolsa-item-valores .bolsa-var { display: block; font-size: 13px; margin-top: 1px; }
+.bolsa-rodape {
+  flex: none; padding-top: 11px; text-align: center;
+  font-size: 12px; color: rgba(255,255,255,.55); line-height: 1.4;
+}

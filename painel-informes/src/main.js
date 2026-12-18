@@ -2,6 +2,7 @@ const { app, BrowserWindow, Tray, Menu, ipcMain, shell, nativeImage, screen, ses
 const path = require('path');
 const fs = require('fs');
 const atualizacao = require('./atualizacao');
+const https = require('https');
 
 // Sem aceleracao de hardware: no Windows ela desenha um retangulo
 // cinzento em volta de janela transparente arredondada.
@@ -10,6 +11,7 @@ app.disableHardwareAcceleration();
 let win = null;
 let tray = null;
 let quitting = false;
+let escondidoPeloUsuario = false;
 
 function createWindow() {
   // Nasce no cantinho inferior direito; arrasta pela moldura e pelo topo
@@ -54,7 +56,9 @@ function createWindow() {
     maximizable: false,
     fullscreenable: false,
     alwaysOnTop: true,
-    skipTaskbar: false,
+    // Sem icone na barra de tarefas: ele mora so na bandeja lateral,
+    // ao lado do relogio, que e o lugar dele.
+    skipTaskbar: true,
     show: false,
     // Sem sombra nem moldura grossa do Windows: era isso que desenhava
     // o quadrado cinzento em volta do telefone arredondado.
@@ -70,7 +74,27 @@ function createWindow() {
 
   win.setAlwaysOnTop(true, 'screen-saver');
   win.loadFile(path.join(__dirname, 'index.html'));
-  win.once('ready-to-show', () => { win.show(); win.focus(); });
+  let jaMostrou = false;
+  const mostrarNaTela = () => {
+    if (jaMostrou || !win || win.isDestroyed()) return;
+    jaMostrou = true;
+    win.show();
+    win.setAlwaysOnTop(true, 'screen-saver');
+    win.focus();
+  };
+  win.once('ready-to-show', mostrarNaTela);
+  // Se o sinal de pronto demorar, mostra mesmo assim: o celularzinho
+  // fica na tela, inclusive logo depois de atualizar.
+  setTimeout(mostrarNaTela, 1200);
+  // So some se o Lucas clicar para sumir (minimizar, fechar ou
+  // bandeja). Se o Windows minimizar por conta, ele volta na hora.
+  win.on('minimize', () => {
+    if (!escondidoPeloUsuario && win && !win.isDestroyed()) {
+      win.restore();
+      win.show();
+      win.setAlwaysOnTop(true, 'screen-saver');
+    }
+  });
 
   // Guarda onde o celularzinho esta a cada movimento, para reabrir no
   // mesmo lugar, inclusive depois de atualizar. Ele nao some da tela.
@@ -93,6 +117,7 @@ function createWindow() {
   win.on('close', (event) => {
     if (!quitting) {
       event.preventDefault();
+      escondidoPeloUsuario = true;
       win.hide();
     }
   });
@@ -103,7 +128,7 @@ function createWindow() {
     return { action: 'deny' };
   });
 
-  // Camera do proprio computador, so quando o Lucas toca no botao Camera.
+  // Camera e microfone so quando um aplicativo dentro do painel pede.
   session.defaultSession.setPermissionRequestHandler((_wc, permissao, retorno) => {
     retorno(permissao === 'media');
   });
@@ -142,12 +167,13 @@ app.on('web-contents-created', (_evento, contents) => {
 });
 
 function createTray() {
-  const icon = nativeImage.createEmpty();
+  // Icone de verdade na bandeja lateral, ao lado do relogio.
+  const icon = nativeImage.createFromDataURL('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAACEUlEQVR4nO1bO25CMRAcotwkVdo0SNwDBSklXe6QKnego4yUiHsgpaGl4ixJ9aQXy8Y8e2bX0fNUfMe7s+PliecFOuaNhYr4+/P1h8253Ozo8dIJFYmHYApxxyICbJJnr0NRMhXQ89sHgx4A8PX+En291g33NV9OgZl4yJkSohTVDhhXX5F4CmMhalxQ1QOs9nwONXHQtkCq+ufTpZr78ekhuh5jOxQ7IKf6+XShJH8rV6kLKD+DYfVZiYcIeRk9h3odAOiSV/HTBfhvoAqgrr5ine4A7wC80QXwDsAbXQDvALzRBfAOwBtdAO8AclhvV1J+yV9ibIxFOOyPVO6mHRBWn5080LgAFmhWAIvqAw0LYIUmBbCqPtCoAJZoTgDL6gMOAowTVF/k3AJTAYaE19vVn8fh+wPU1Qca2QKeTjATIJekR/WBRhzgCRMBYtU/7I/JKltVHzAQIGd9y2RjcNkCYdLD82uuUEEqQMr6MXg5oTdBFfGU6ntCJoDHfi6BfAuMG1yLMOkBrSYP9CbIFSB2nE0B5jrdAWxCtQvY/BIHqERQ8MpujQ3Bqo7KsiC/N2jVGEtB2QLsM/yW6xY7YLnZLWqOqceCrzn7WzozQGuCU6qR+iyDYyqqBChRPRd4SWI1EyOSoamcla8lOfW7tUNTblNjU3uAamqMOjhpOUPEGp6kXgkqRlvV68x+dnj2+AUaA82jjeuz+gAAAABJRU5ErkJggg==');
   tray = new Tray(icon);
   tray.setToolTip('Painel de Informes');
   const menu = Menu.buildFromTemplate([
-    { label: 'Mostrar painel', click: () => { win.show(); win.focus(); } },
-    { label: 'Esconder painel', click: () => win.hide() },
+    { label: 'Mostrar painel', click: () => { escondidoPeloUsuario = false; win.show(); win.focus(); } },
+    { label: 'Esconder painel', click: () => { escondidoPeloUsuario = true; win.hide(); } },
     { type: 'separator' },
     {
       label: 'Abrir com o Windows',
@@ -159,7 +185,26 @@ function createTray() {
     { label: 'Sair', click: () => { quitting = true; app.quit(); } }
   ]);
   tray.setContextMenu(menu);
-  tray.on('click', () => (win.isVisible() ? win.hide() : (win.show(), win.focus())));
+  tray.on('click', () => {
+    if (win.isVisible()) { escondidoPeloUsuario = true; win.hide(); }
+    else { escondidoPeloUsuario = false; win.show(); win.focus(); }
+  });
+}
+
+// Uma copia so: abrir de novo traz o celularzinho que ja esta na
+// tela para a frente, em vez de criar outro escondido.
+const copiaUnica = app.requestSingleInstanceLock();
+if (!copiaUnica) {
+  app.quit();
+} else {
+  app.on('second-instance', () => {
+    if (win && !win.isDestroyed()) {
+      escondidoPeloUsuario = false;
+      if (win.isMinimized()) win.restore();
+      win.show();
+      win.focus();
+    }
+  });
 }
 
 app.whenReady().then(() => {
@@ -172,7 +217,7 @@ app.whenReady().then(() => {
 app.on('before-quit', () => { quitting = true; });
 app.on('window-all-closed', () => { /* fica na bandeja */ });
 
-ipcMain.on('painel:minimizar', () => win && win.hide());
+ipcMain.on('painel:minimizar', () => { escondidoPeloUsuario = true; if (win) win.hide(); });
 ipcMain.on('painel:fechar', () => { quitting = true; app.quit(); });
 ipcMain.on('painel:sempre-por-cima', (_e, valor) => {
   if (win) win.setAlwaysOnTop(Boolean(valor), 'screen-saver');
@@ -209,14 +254,60 @@ function redimensionarProporcional(larguraDesejada) {
 ipcMain.handle('painel:redimensionar', (_e, largura) => redimensionarProporcional(largura));
 ipcMain.handle('painel:tamanho-atual', () => (win && !win.isDestroyed() ? win.getBounds().width : 378));
 
-// Fotos: o Lucas permite o acesso na janela do proprio Windows e escolhe
-// as fotos deste computador. Nada sai da maquina dele.
-ipcMain.handle('painel:escolher-fotos', async () => {
-  const resultado = await dialog.showOpenDialog(win, {
-    title: 'Permitir acesso as fotos do computador',
-    buttonLabel: 'Permitir e escolher',
-    properties: ['openFile', 'multiSelections'],
-    filters: [{ name: 'Fotos', extensions: ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp'] }]
+// Bolsa de valores: cotacoes reais puxadas da fonte publica do Yahoo
+// Finance, sem chave e sem conta. Se a fonte falhar, devolve vazio e a
+// tela mostra indisponivel, sem inventar numero nenhum. A bolsa pode
+// ter atraso proprio da fonte; o horario da cotacao vai junto.
+const BOLSA_ATIVOS = [
+  { simbolo: '^BVSP', codigo: 'IBOV', nome: 'Ibovespa', moeda: 'pts' },
+  { simbolo: 'USDBRL=X', codigo: 'DOLAR', nome: 'Dolar', moeda: 'BRL' },
+  { simbolo: 'PETR4.SA', codigo: 'PETR4', nome: 'Petrobras', moeda: 'BRL' },
+  { simbolo: 'VALE3.SA', codigo: 'VALE3', nome: 'Vale', moeda: 'BRL' },
+  { simbolo: 'ITUB4.SA', codigo: 'ITUB4', nome: 'Itau', moeda: 'BRL' },
+  { simbolo: 'BBDC4.SA', codigo: 'BBDC4', nome: 'Bradesco', moeda: 'BRL' },
+  { simbolo: 'ABEV3.SA', codigo: 'ABEV3', nome: 'Ambev', moeda: 'BRL' },
+  { simbolo: 'WEGE3.SA', codigo: 'WEGE3', nome: 'WEG', moeda: 'BRL' },
+  { simbolo: 'MGLU3.SA', codigo: 'MGLU3', nome: 'Magazine Luiza', moeda: 'BRL' },
+  { simbolo: '^GSPC', codigo: 'S&P 500', nome: 'S&P 500 (EUA)', moeda: 'pts' },
+  { simbolo: '^IXIC', codigo: 'NASDAQ', nome: 'Nasdaq (EUA)', moeda: 'pts' },
+  { simbolo: 'BTC-USD', codigo: 'BTC', nome: 'Bitcoin', moeda: 'USD' }
+];
+function buscarCotacao(ativo) {
+  return new Promise((resolve) => {
+    const url = 'https://query1.finance.yahoo.com/v8/finance/chart/' +
+      encodeURIComponent(ativo.simbolo) + '?range=1d&interval=5m&includePrePost=false';
+    const req = https.get(url, { headers: { 'User-Agent': 'Mozilla/5.0 Painel-de-Informes' } }, (res) => {
+      let dados = '';
+      res.setEncoding('utf8');
+      res.on('data', (p) => { dados += p; if (dados.length > 500000) req.destroy(); });
+      res.on('end', () => {
+        try {
+          if (res.statusCode !== 200) return resolve(null);
+          const resultado = JSON.parse(dados).chart.result[0];
+          const meta = resultado.meta || {};
+          const preco = Number(meta.regularMarketPrice);
+          const anterior = Number(meta.chartPreviousClose || meta.previousClose);
+          if (!Number.isFinite(preco)) return resolve(null);
+          const fechamentos = (((resultado.indicators || {}).quote || [])[0] || {}).close || [];
+          const serie = fechamentos.filter((v) => Number.isFinite(v)).slice(-48);
+          resolve({
+            codigo: ativo.codigo,
+            nome: ativo.nome,
+            moeda: ativo.moeda,
+            preco,
+            variacao: Number.isFinite(anterior) && anterior !== 0
+              ? ((preco - anterior) / anterior) * 100 : null,
+            horario: meta.regularMarketTime ? meta.regularMarketTime * 1000 : null,
+            serie
+          });
+        } catch (e) { resolve(null); }
+      });
+    });
+    req.setTimeout(9000, () => { req.destroy(); resolve(null); });
+    req.on('error', () => resolve(null));
   });
-  return resultado.canceled ? [] : resultado.filePaths;
+}
+ipcMain.handle('painel:bolsa', async () => {
+  const cotacoes = await Promise.all(BOLSA_ATIVOS.map(buscarCotacao));
+  return { em: Date.now(), cotacoes: cotacoes.filter(Boolean) };
 });

@@ -1,11 +1,11 @@
 @echo off
 chcp 65001 >nul
-title Painel de Informes - VERSAO 15
+title Painel de Informes - VERSAO 16
 cd /d "%~dp0"
 echo ============================================================
-echo   PAINEL DE INFORMES - VERSAO 15
-echo   Se nao estiver escrito VERSAO 15 aqui, voce abriu a pasta
-echo   antiga. Feche e abra a pasta Painel-de-Informes-V15.
+echo   PAINEL DE INFORMES - VERSAO 16
+echo   Se nao estiver escrito VERSAO 16 aqui, voce abriu a pasta
+echo   antiga. Feche e abra a pasta Painel-de-Informes-V16.
 echo ============================================================
 echo.
 
@@ -126,7 +126,7 @@ if exist electron.zip del /q electron.zip
 
 :abrir
 echo.
-echo Abrindo o Painel de Informes, versao 15...
+echo Abrindo o Painel de Informes, versao 16...
 start "" "node_modules\electron\dist\electron.exe" .
 exit /b 0
 

@@ -1,7 +1,7 @@
 {
-  "versao": "15.0.0",
-  "arquivo": "https://raw.githubusercontent.com/Lucasdevcreator/Sorteador/main/pacote-v15.zip.b64",
-  "sha256": "51c89932e730fea4d0e62a35fa3be40c843c451e707293d9322ce8b2faaefa19",
-  "notas": "WhatsApp mobile de verdade dentro do celularzinho: login limpo so com o QR code centralizado, lista e conversa em tela unica com botao de voltar, sem cara de web. A tela acompanha o tamanho quando voce aumenta ou diminui o celularzinho.",
-  "assinatura": "VjrvCw/sL2jYdGVJI0tj33seKoONX32G2kax14VP6eEfIKojZuHI6gUe1E4fxvEU+6WPD4PCzb1ctAyNbLF/Cw=="
+  "versao": "16.0.0",
+  "arquivo": "https://raw.githubusercontent.com/Lucasdevcreator/Sorteador/main/pacote-v16.zip.b64",
+  "sha256": "996a420d8df71904dfc34e658911864a56e59db2d055afd24f83a73e32e0e313",
+  "notas": "Bolsa de valores em tempo real no lugar de Fotos, Camera, Gmail e Safari: Ibovespa, dolar e acoes atualizando sozinhos. Sem icone na barra de tarefas, so na bandeja lateral. Ao atualizar, o celularzinho fica na tela e reabre no mesmo lugar, so some se voce clicar para sumir.",
+  "assinatura": "cG2RJoNvdIik13cKE0sn7vadv6Wj7pMPoqCoQ2QetHsHFT21oqu4DOqtHYQBfAJ4IU6p98l+vkA1nrF0E8W+CA=="
 }

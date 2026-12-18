@@ -25,11 +25,22 @@ function createWindow() {
   } catch (e) { /* primeira vez: tamanho padrao */ }
   let altura = Math.round(largura * proporcao);
   if (altura > area.height - 16) { altura = area.height - 16; largura = Math.round(altura / proporcao); }
+  // Reabre no mesmo lugar em que estava, tambem depois de atualizar:
+  // a posicao fica guardada nos dados do aplicativo, fora da pasta do
+  // programa, entao a troca de versao nao apaga onde ele estava.
+  let posX = area.x + area.width - largura - 18;
+  let posY = area.y + area.height - altura - 12;
+  try {
+    const pos = JSON.parse(fs.readFileSync(path.join(app.getPath('userData'), 'posicao.json'), 'utf8'));
+    if (Number.isFinite(pos.x) && Number.isFinite(pos.y)) { posX = pos.x; posY = pos.y; }
+  } catch (e) { /* primeira vez: cantinho inferior direito */ }
+  posX = Math.max(area.x, Math.min(posX, area.x + area.width - largura));
+  posY = Math.max(area.y, Math.min(posY, area.y + area.height - altura));
   win = new BrowserWindow({
     width: largura,
     height: altura,
-    x: area.x + area.width - largura - 18,
-    y: area.y + area.height - altura - 12,
+    x: posX,
+    y: posY,
     frame: false,
     transparent: true,
     hasShadow: false,
@@ -59,7 +70,25 @@ function createWindow() {
 
   win.setAlwaysOnTop(true, 'screen-saver');
   win.loadFile(path.join(__dirname, 'index.html'));
-  win.once('ready-to-show', () => win.show());
+  win.once('ready-to-show', () => { win.show(); win.focus(); });
+
+  // Guarda onde o celularzinho esta a cada movimento, para reabrir no
+  // mesmo lugar, inclusive depois de atualizar. Ele nao some da tela.
+  let guardarPosicaoTimer = null;
+  const guardarPosicao = () => {
+    if (!win || win.isDestroyed()) return;
+    clearTimeout(guardarPosicaoTimer);
+    guardarPosicaoTimer = setTimeout(() => {
+      try {
+        const b = win.getBounds();
+        fs.mkdirSync(app.getPath('userData'), { recursive: true });
+        fs.writeFileSync(path.join(app.getPath('userData'), 'posicao.json'), JSON.stringify({ x: b.x, y: b.y }));
+      } catch (e) { /* sem guardar, reabre no cantinho */ }
+    }, 300);
+  };
+  win.on('move', guardarPosicao);
+  win.on('moved', guardarPosicao);
+  win.on('resize', guardarPosicao);
 
   win.on('close', (event) => {
     if (!quitting) {

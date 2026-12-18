@@ -1,7 +1,7 @@
 {
-  "versao": "13.0.0",
-  "arquivo": "https://raw.githubusercontent.com/Lucasdevcreator/Sorteador/main/pacote-v13.zip.b64",
-  "sha256": "861f515293a873051ef27f3ff3cbe777bf6269b9224ac0c4d2e3a50859d1e02d",
-  "notas": "Correcao do aviso de atualizacao: busca sem cache, botao so aparece quando ha versao nova de verdade, clicavel. Mantem o celularzinho responsivo que aumenta e diminui.",
-  "assinatura": "uHfonQX+mogBA8+0u+qlBPlA3sfMTZedcoeeLsxeBCthiO/DwolTYpbj4n5PldZqpgu7PEp7HBpKZNEJzsXwCg=="
+  "versao": "14.0.0",
+  "arquivo": "https://raw.githubusercontent.com/Lucasdevcreator/Sorteador/main/pacote-v14.zip.b64",
+  "sha256": "5b758d3dca9c5033e49eed57ce19e4dda4e80f7c0feae54afacbde3c031195c1",
+  "notas": "Ao atualizar, o celularzinho nao some da tela: reabre no mesmo lugar em que estava. Mantem tudo da versao 13.",
+  "assinatura": "0FAsrUTkxnuakMw+33bhfp5tEYlZW/+x8sMP00ZVZdiiZjISOT9dqEPRi37at/+m19oyiOxfDn+CzOxcHFYfCQ=="
 }

@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data: blob: file:; connect-src https://api.open-meteo.com; media-src 'self' blob:">
+<title>Painel de Informes</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="frame" id="frame">
+  <div class="phone">
+    <div class="wallpaper"></div>
+
+    <header class="statusbar" id="statusbar">
+      <div class="status-time" id="status-time">--:--</div>
+      <div class="ilha"></div>
+      <div class="status-right">
+        <svg class="signal" viewBox="0 0 18 12" aria-hidden="true"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.5" width="3" height="9.5" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1" opacity=".45"/></svg>
+        <span class="net">5G</span>
+        <span class="battery"><span class="battery-level" id="battery-level"></span></span>
+      </div>
+    </header>
+
+    <div class="menu-area">
+      <button id="btn-menu" class="tres-pontinhos" title="Opções" aria-label="Opções" aria-haspopup="true" aria-expanded="false">
+        <span></span><span></span><span></span>
+        <span class="wc-badge" id="informes-badge" hidden></span>
+      </button>
+      <div class="menu-opcoes" id="menu-opcoes" hidden>
+        <button id="btn-informes" class="menu-item">
+          <svg viewBox="0 0 24 24"><path d="M12 3a5 5 0 0 0-5 5v3.2c0 .6-.2 1.2-.6 1.7L5 14.6c-.4.5 0 1.4.7 1.4h12.6c.7 0 1.1-.9.7-1.4l-1.4-1.7c-.4-.5-.6-1.1-.6-1.7V8a5 5 0 0 0-5-5Zm-2.2 15a2.3 2.3 0 0 0 4.4 0Z"/></svg>
+          Central de Notificações
+        </button>
+        <button id="btn-som" class="menu-item"></button>
+        <button id="btn-topo" class="menu-item"></button>
+        <button id="btn-min" class="menu-item">
+          <svg viewBox="0 0 24 24"><path d="M5 11h14a1 1 0 0 1 0 2H5a1 1 0 0 1 0-2Z"/></svg>
+          Minimizar para a bandeja
+        </button>
+        <button id="btn-atualizar" class="menu-item">
+          <svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9h-2.2a6.8 6.8 0 1 1-2-4.8L14 10h7V3l-2.6 2.6A8.96 8.96 0 0 0 12 3Z"/></svg>
+          Buscar atualização
+        </button>
+        <button id="btn-fechar" class="menu-item fechar">
+          <svg viewBox="0 0 24 24"><path d="m6.4 5 5.6 5.6L17.6 5a1 1 0 1 1 1.4 1.4L13.4 12l5.6 5.6a1 1 0 1 1-1.4 1.4L12 13.4 6.4 19a1 1 0 1 1-1.4-1.4L10.6 12 5 6.4A1 1 0 1 1 6.4 5Z"/></svg>
+          Fechar o painel
+        </button>
+      </div>
+    </div>
+
+    <div id="atualizacao-aviso" class="atualizacao-aviso" hidden>
+      <div class="atualizacao-titulo" id="atualizacao-titulo">Atualização do Mestre</div>
+      <div class="atualizacao-notas" id="atualizacao-notas"></div>
+      <div class="atualizacao-botoes">
+        <button id="atualizacao-depois">Depois</button>
+        <button id="atualizacao-aplicar" class="principal">Atualizar agora</button>
+      </div>
+    </div>
+
+    <main>
+      <section id="tela-inicio" class="tela ativa">
+        <div class="weather" id="weather" title="Tempo em Betim">
+          <div class="weather-top">
+            <div>
+              <div class="weather-city">Betim</div>
+              <div class="weather-temp" id="weather-temp">—</div>
+            </div>
+            <div class="weather-right">
+              <div class="weather-icon" id="weather-icon"></div>
+              <div class="weather-cond" id="weather-cond">Carregando o tempo…</div>
+            </div>
+          </div>
+          <div class="weather-hours" id="weather-hours"></div>
+        </div>
+        <div class="weather-label">Tempo</div>
+
+        <div class="grade" id="grade"></div>
+
+        <button class="buscar" id="btn-buscar">
+          <svg viewBox="0 0 24 24"><path d="M10.5 3a7.5 7.5 0 1 0 4.9 13.2l4.4 4.4a1.2 1.2 0 0 0 1.7-1.7l-4.4-4.4A7.5 7.5 0 0 0 10.5 3Zm0 2.2a5.3 5.3 0 1 1 0 10.6 5.3 5.3 0 0 1 0-10.6Z"/></svg>
+          Buscar
+        </button>
+
+        <div class="dock" id="dock"></div>
+      </section>
+
+      <section id="tela-informes" class="tela interna">
+        <div class="interna-topo">
+          <button class="voltar" data-voltar>‹ Início</button>
+          <div class="interna-titulo">Informes</div>
+          <span class="interna-espaco"></span>
+        </div>
+        <div class="central">
+          <div class="central-titulo">Central de Notificações</div>
+          <div class="central-sub">Alertas importantes ficam destacados.</div>
+          <div id="lista" class="lista">
+            <div class="vazio" id="vazio">
+              <div class="vazio-icone">
+                <svg viewBox="0 0 24 24"><path d="M12 3a5 5 0 0 0-5 5v3.2c0 .6-.2 1.2-.6 1.7L5 14.6c-.4.5 0 1.4.7 1.4h12.6c.7 0 1.1-.9.7-1.4l-1.4-1.7c-.4-.5-.6-1.1-.6-1.7V8a5 5 0 0 0-5-5Zm-2.2 15a2.3 2.3 0 0 0 4.4 0Z"/></svg>
+              </div>
+              <div class="vazio-titulo">Nenhuma notificação ainda</div>
+              <div class="vazio-texto">Quando chegar mensagem no WhatsApp ou e-mail novo, o aviso aparece aqui, com som se estiver ligado.</div>
+            </div>
+          </div>
+          <div class="ajustes">
+            <label class="ajuste">
+              <span>Som das notificações</span>
+              <span class="interruptor"><input type="checkbox" id="chk-som"><span></span></span>
+            </label>
+            <label class="ajuste">
+              <span>Sempre por cima de tudo</span>
+              <span class="interruptor"><input type="checkbox" id="chk-topo" checked><span></span></span>
+            </label>
+            <label class="ajuste">
+              <span>Abrir com o Windows</span>
+              <span class="interruptor"><input type="checkbox" id="chk-windows"><span></span></span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <section id="tela-fotos" class="tela interna">
+        <div class="interna-topo">
+          <button class="voltar" data-voltar>‹ Início</button>
+          <div class="interna-titulo">Fotos</div>
+          <span class="interna-espaco"></span>
+        </div>
+        <div class="fotos-area">
+          <button class="fotos-escolher" id="fotos-escolher">Permitir acesso às fotos do computador</button>
+          <input type="file" id="fotos-input" accept="image/*" multiple hidden>
+          <div class="fotos-grade" id="fotos-grade">
+            <div class="vazio">
+              <div class="vazio-titulo">Nenhuma foto escolhida</div>
+              <div class="vazio-texto">Toque no botão acima, permita o acesso e escolha as fotos deste computador. Elas aparecem aqui dentro, no tamanho do telefone, e nada sai da sua máquina.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="tela-web" class="tela interna">
+        <div class="interna-topo">
+          <button class="voltar" data-voltar>‹ Início</button>
+          <div class="interna-titulo" id="web-titulo">Aplicativo</div>
+          <button class="web-recarregar" id="web-recarregar" title="Recarregar" aria-label="Recarregar">
+            <svg viewBox="0 0 24 24"><path d="M20.5 12a8.5 8.5 0 1 1-2.5-6L20.5 3.5v5h-5l2.4-2.4A6.5 6.5 0 1 0 18.5 12h2Z"/></svg>
+          </button>
+        </div>
+        <div id="web-container"></div>
+        <div class="dica" id="web-dica" hidden></div>
+      </section>
+
+      <section id="tela-camera" class="tela interna">
+        <div class="interna-topo escura">
+          <button class="voltar" data-voltar>‹ Início</button>
+          <div class="interna-titulo">Câmera</div>
+          <span class="interna-espaco"></span>
+        </div>
+        <div class="camera-area">
+          <video id="camera-video" autoplay playsinline muted></video>
+          <div class="camera-msg" id="camera-msg">Toque no botão para abrir a câmera deste computador.</div>
+          <button class="camera-btn" id="camera-btn" aria-label="Abrir câmera"></button>
+        </div>
+      </section>
+
+      <section id="tela-telefone" class="tela interna">
+        <div class="interna-topo">
+          <button class="voltar" data-voltar>‹ Início</button>
+          <div class="interna-titulo">Telefone</div>
+          <span class="interna-espaco"></span>
+        </div>
+        <div class="telefone-area">
+          <div class="telefone-vazio">
+            <div class="telefone-icone">
+              <svg viewBox="0 0 24 24"><path d="M6.6 3h3l1.5 4.5-2.2 1.7a13 13 0 0 0 5.9 5.9l1.7-2.2L21 14.4v3c0 1-.8 1.9-1.8 1.8C10.5 18.5 5.5 13.5 4.8 4.8 4.7 3.8 5.6 3 6.6 3Z"/></svg>
+            </div>
+            <div class="vazio-titulo">Telefone</div>
+            <div class="vazio-texto">Sem contatos e sem função de ligar, como você pediu.</div>
+          </div>
+        </div>
+      </section>
+
+      <div id="busca" class="busca" hidden>
+        <div class="busca-caixa">
+          <div class="busca-campo">
+            <svg viewBox="0 0 24 24"><path d="M10.5 3a7.5 7.5 0 1 0 4.9 13.2l4.4 4.4a1.2 1.2 0 0 0 1.7-1.7l-4.4-4.4A7.5 7.5 0 0 0 10.5 3Zm0 2.2a5.3 5.3 0 1 1 0 10.6 5.3 5.3 0 0 1 0-10.6Z"/></svg>
+            <input id="busca-input" type="text" placeholder="Buscar aplicativo" autocomplete="off">
+            <button id="busca-fechar">Cancelar</button>
+          </div>
+          <div id="busca-lista" class="busca-lista"></div>
+        </div>
+      </div>
+    </main>
+
+    <button class="home-indicator" id="home-indicator" title="Voltar ao Início" aria-label="Voltar ao Início"></button>
+  </div>
+</div>
+<script src="renderer.js"></script>
+</body>
+</html>

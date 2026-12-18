@@ -1,0 +1,35 @@
+{
+  "author": "Lucas",
+  "build": {
+    "appId": "br.lucas.painel-informes",
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "nsis": {
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "oneClick": false,
+      "shortcutName": "Painel de Informes"
+    },
+    "productName": "Painel de Informes",
+    "win": {
+      "target": "nsis"
+    }
+  },
+  "description": "Painel de informes em formato de celular, sempre por cima, com WhatsApp Web oficial embutido",
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  },
+  "license": "MIT",
+  "main": "src/main.js",
+  "name": "painel-informes",
+  "scripts": {
+    "dist": "electron-builder --win nsis",
+    "pack": "electron-builder --win dir",
+    "start": "electron ."
+  },
+  "version": "11.0.0"
+}
